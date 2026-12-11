@@ -1,24 +1,27 @@
 {
   "name": "gymbuzz",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/workout-planner.test.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource/barlow-condensed": "^5.2.8",
     "next": "16.5.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@fontsource-variable/manrope": "^5.2.8",
-    "@fontsource/barlow-condensed": "^5.2.8"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3"
   }
 }

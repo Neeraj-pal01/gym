@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { LanguageSwitcher, useLanguage } from "../components/LanguageProvider";
+import { siteText } from "../lib/site-copy";
+import "./site-language.css";
 
 const activities = [
   {
@@ -12,8 +15,8 @@ const activities = [
     image: "/assets/campaign.webp",
     alt: "Two adults resting in a naturally lit gym",
     label: "STRENGTH / IN YOUR CORNER",
-    example: "Push · Pull · Legs",
-    detail: "Sets, reps and a place to see your progress.",
+    example: "Chest + Triceps · Back + Biceps · Shoulders + Legs",
+    detail: "Also choose Push/Pull/Legs, one muscle per day or full body. Find equipment alternatives and simple exercise steps.",
     number: "01",
   },
   {
@@ -90,52 +93,22 @@ function Brand() {
 }
 
 export default function HomePage() {
+  const { language, c } = useLanguage();
+  const s = (value: string) => siteText(value, language);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [goal, setGoal] = useState("Build strength");
-  const [days, setDays] = useState(3);
-  const [place, setPlace] = useState("Gym");
-  const [planSaved, setPlanSaved] = useState(false);
-  const [storageMessage, setStorageMessage] = useState("");
   const [guide, setGuide] = useState<string | null>(null);
-  const planner = useRef<HTMLDialogElement>(null);
   const guideDialog = useRef<HTMLDialogElement>(null);
   const current = activities[active];
 
   useEffect(() => {
     if (guide) guideDialog.current?.showModal();
   }, [guide]);
-  useEffect(() => {
-    if (window.location.hash === "#build-your-plan")
-      planner.current?.showModal();
-  }, []);
   function openPlanner() {
-    setPlanSaved(false);
-    setStorageMessage("");
-    planner.current?.showModal();
-    setMenuOpen(false);
+    window.location.assign("/train/?planner=1");
   }
   function chooseActivity(index: number) {
     setActive(index);
-  }
-  function savePlan(event: React.FormEvent) {
-    event.preventDefault();
-    try {
-      localStorage.setItem(
-        "gymbuzz-plan-v2",
-        JSON.stringify({
-          goal,
-          days,
-          place,
-          activity: place === "Home" ? "Home" : current.name,
-        }),
-      );
-    } catch {
-      setStorageMessage(
-        "Your browser could not save these preferences. You can still explore the example training space.",
-      );
-    }
-    setPlanSaved(true);
   }
   const guideCopy: Record<
     string,
@@ -172,30 +145,25 @@ export default function HomePage() {
 
   return (
     <div className="landing">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      <a className="skip-link" href="#main">{s("Skip to content")}</a>
       <header className="site-header">
-        <Link href="/" aria-label="GymBuzz home">
+        <Link href="/" aria-label={s("GymBuzz home")}>
           <Brand />
         </Link>
-        <nav className="desktop-links" aria-label="Main navigation">
-          <a href="#movement">Train</a>
-          <Link href="/nutrition/">Eat well</Link>
-          <a href="#the-method">The approach</a>
-          <a href="#gear">Gear</a>
+        <nav className="desktop-links" aria-label={s("Main navigation")}>
+          <a href="#movement">{s("Train")}</a>
+          <Link href="/nutrition/">{s("Eat well")}</Link>
+          <a href="#the-method">{s("The approach")}</a>
+          <a href="#gear">{s("Gear")}</a>
         </nav>
         <div className="header-actions">
-          <Link className="header-login" href="/train/">
-            Open training
-          </Link>
-          <button className="button button-small" onClick={openPlanner}>
-            Build my routine
-          </button>
+          <LanguageSwitcher compact />
+          <Link className="header-login" href="/train/">{s("Open training")}</Link>
+          <button className="button button-small" onClick={openPlanner}>{s("Build my routine")}</button>
           <button
             className="menu-toggle"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={s(menuOpen ? "Close navigation" : "Open navigation")}
             aria-expanded={menuOpen}
           >
             <span />
@@ -203,18 +171,12 @@ export default function HomePage() {
           </button>
         </div>
         {menuOpen && (
-          <nav className="mobile-menu" aria-label="Mobile main navigation">
-            <a href="#movement" onClick={() => setMenuOpen(false)}>
-              Train
-            </a>
-            <Link href="/nutrition/">Eat well</Link>
-            <a href="#the-method" onClick={() => setMenuOpen(false)}>
-              The approach
-            </a>
-            <a href="#gear" onClick={() => setMenuOpen(false)}>
-              Gear
-            </a>
-            <Link href="/train/">Open training</Link>
+          <nav className="mobile-menu" aria-label={s("Mobile main navigation")}>
+            <a href="#movement" onClick={() => setMenuOpen(false)}>{s("Train")}</a>
+            <Link href="/nutrition/">{s("Eat well")}</Link>
+            <a href="#the-method" onClick={() => setMenuOpen(false)}>{s("The approach")}</a>
+            <a href="#gear" onClick={() => setMenuOpen(false)}>{s("Gear")}</a>
+            <Link href="/train/">{s("Open training")}</Link>
           </nav>
         )}
       </header>
@@ -223,60 +185,43 @@ export default function HomePage() {
         <section className="hero page-wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span className="label-rule" /> MADE FOR YOUR EVERYDAY
-            </p>
-            <h1 id="hero-title">
-              YOUR KIND
-              <br />
-              OF <span>STRONG.</span>
+              <span className="label-rule" />{s("MADE FOR YOUR EVERYDAY")}</p>
+            <h1 id="hero-title">{c("YOUR KIND", "आपकी अपनी", "APNE TAREEKE")}<br />{c("OF ", "", "SE ")}<span>{s("STRONG.")}</span>
             </h1>
-            <p className="hero-intro">
-              A good workout.
-              <br />
-              Food that feels like home.
-              <br />A little more you, every day.
-            </p>
+            <p className="hero-intro">{s("A good workout.")}<br />{s("Food that feels like home.")}<br />{s("A little more you, every day.")}</p>
             <div className="hero-buttons">
-              <button className="button button-blue" onClick={openPlanner}>
-                Find my routine
-              </button>
-              <a className="text-link" href="#movement">
-                Explore workouts
-              </a>
+              <button className="button button-blue" onClick={openPlanner}>{s("Find my routine")}</button>
+              <a className="text-link" href="#movement">{s("Explore workouts")}</a>
             </div>
             <div className="hero-footnote">
-              <span>GYM TO GHAR.</span>
-              <p>One fitness space. Built around real life.</p>
+              <span>{s("GYM TO GHAR.")}</span>
+              <p>{s("One fitness space. Built around real life.")}</p>
             </div>
           </div>
           <figure className="hero-visual">
             <img
               src="/assets/campaign.webp"
-              alt="Two adults in a sunlit gym, ready for their next session"
+              alt={s("Two adults in a sunlit gym, ready for their next session")}
               fetchPriority="high"
               width="1122"
               height="1402"
             />
             <figcaption>
-              <span>
-                EVERYDAY PEOPLE.
-                <br />
-                EVERYDAY ATHLETES.
-              </span>
+              <span>{s("EVERYDAY PEOPLE.")}<br />{s("EVERYDAY ATHLETES.")}</span>
               <span className="image-index">GB / 01</span>
             </figcaption>
           </figure>
         </section>
-        <div className="discipline-strip" aria-label="Activities supported">
-          <span>GYM</span>
+        <div className="discipline-strip" aria-label={s("Activities supported")}>
+          <span>{s("GYM")}</span>
           <i />
-          <span>HOME</span>
+          <span>{s("HOME")}</span>
           <i />
-          <span>YOGA</span>
+          <span>{s("YOGA")}</span>
           <i />
-          <span>RUNNING</span>
+          <span>{s("RUNNING")}</span>
           <i />
-          <span>CALISTHENICS</span>
+          <span>{s("CALISTHENICS")}</span>
         </div>
 
         <section
@@ -285,22 +230,16 @@ export default function HomePage() {
           aria-labelledby="movement-title"
         >
           <div className="section-heading">
-            <p className="eyebrow">01 / FIND YOUR MOVEMENT</p>
-            <h2 id="movement-title">
-              ONE YOU.
-              <br />
-              <span className="muted-heading">MORE WAYS TO MOVE.</span>
+            <p className="eyebrow">{s("01 / FIND YOUR MOVEMENT")}</p>
+            <h2 id="movement-title">{s("ONE YOU.")}<br />
+              <span className="muted-heading">{s("MORE WAYS TO MOVE.")}</span>
             </h2>
-            <p>
-              You don’t have to fit a fitness mould.
-              <br />
-              Find something that fits you.
-            </p>
+            <p>{s("You don’t have to fit a fitness mould.")}<br />{s("Find something that fits you.")}</p>
           </div>
           <div
             className="activity-tabs"
             role="tablist"
-            aria-label="Movement type"
+            aria-label={s("Movement type")}
           >
             {activities.map((item, index) => (
               <button
@@ -312,7 +251,7 @@ export default function HomePage() {
                 onClick={() => chooseActivity(index)}
               >
                 <span>{item.number}</span>
-                {item.name}
+                {s(item.name)}
                 <Plus />
               </button>
             ))}
@@ -328,7 +267,7 @@ export default function HomePage() {
                 <img
                   key={current.image}
                   src={current.image}
-                  alt={current.alt}
+                  alt={s(current.alt)}
                   loading="lazy"
                   width="800"
                   height="700"
@@ -337,49 +276,38 @@ export default function HomePage() {
                 <div className="movement-poster">
                   <span>
                     {active === 3
-                      ? "OUTSIDE IS CALLING."
-                      : "NO MACHINES. ALL YOU."}
+                      ? s("OUTSIDE IS CALLING.")
+                      : s("NO MACHINES. ALL YOU.")}
                   </span>
                   <strong>
                     {active === 3 ? (
-                      <>
-                        JUST
-                        <br />
-                        GO.
-                      </>
+                      <>{s("JUST")}<br />{s("GO.")}</>
                     ) : (
-                      <>
-                        OWN
-                        <br />
-                        YOUR
-                        <br />
-                        WEIGHT.
-                      </>
+                      <>{s("OWN")}<br />{s("YOUR")}<br />{s("WEIGHT.")}</>
                     )}
                   </strong>
                   <small>
                     {active === 3
-                      ? "RUN / WALK / REPEAT"
-                      : "BODYWEIGHT / EVERYWHERE"}
+                      ? s("RUN / WALK / REPEAT")
+                      : s("BODYWEIGHT / EVERYWHERE")}
                   </small>
                 </div>
               )}
-              <span className="art-caption">{current.label}</span>
+              <span className="art-caption">{s(current.label)}</span>
             </div>
             <div className="activity-copy">
               <span className="section-counter">/{current.number}</span>
-              <h3>{current.title}</h3>
-              <p>{current.description}</p>
+              <h3>{s(current.title)}</h3>
+              <p>{s(current.description)}</p>
               <div className="activity-detail">
-                <span>YOUR STARTING POINT</span>
-                <strong>{current.example}</strong>
-                <p>{current.detail}</p>
+                <span>{s("YOUR STARTING POINT")}</span>
+                <strong>{s(current.example)}</strong>
+                <p>{s(current.detail)}</p>
               </div>
               <Link
                 href={`/train/?activity=${encodeURIComponent(current.name)}`}
                 className="button button-outline"
-              >
-                Explore {current.name.toLowerCase()}
+              >{c(`Explore ${s(current.name)}`, `${s(current.name)} देखें`, `${s(current.name)} dekho`)}
               </Link>
             </div>
           </div>
@@ -392,56 +320,46 @@ export default function HomePage() {
         >
           <div className="page-wrap method-inner">
             <div className="method-copy">
-              <p className="eyebrow">02 / LESS GUESSWORK. MORE GO.</p>
-              <h2 id="method-title">
-                A PLAN.
-                <br />A LITTLE PURPOSE.
-                <br />
-                <span>YOUR NEXT REP.</span>
+              <p className="eyebrow">{s("02 / LESS GUESSWORK. MORE GO.")}</p>
+              <h2 id="method-title">{s("A PLAN.")}<br />{s("A LITTLE PURPOSE.")}<br />
+                <span>{s("YOUR NEXT REP.")}</span>
               </h2>
-              <p>
-                Walk in knowing what you’re doing. Keep your sets, reps and
-                sessions in one place, so you can pick up where you left off.
-              </p>
-              <Link href="/train/" className="button button-white">
-                See the training space
-              </Link>
+              <p>{s("Walk in knowing what you’re doing. Keep your sets, reps and sessions in one place, so you can pick up where you left off.")}</p>
+              <Link href="/train/" className="button button-white">{s("See the training space")}</Link>
               <div className="method-notes">
-                <span>Clear routines</span>
-                <span>Simple set logging</span>
-                <span>Your own history</span>
+                <span>{s("Clear routines")}</span>
+                <span>{s("Simple set logging")}</span>
+                <span>{s("Your own history")}</span>
               </div>
             </div>
             <div className="product-composition">
               <div className="workout-sheet">
                 <div className="sheet-top">
                   <Brand />
-                  <span>TRAINING PREVIEW</span>
+                  <span>{s("TRAINING PREVIEW")}</span>
                 </div>
-                <div className="sheet-date">YOUR SESSION / EXAMPLE</div>
-                <h3>
-                  Push day.
-                  <br />
-                  <span>Make it yours.</span>
+                <div className="sheet-date">{s("YOUR SESSION / EXAMPLE")}</div>
+                <h3>{s("Chest + Triceps.")}<br />
+                  <span>{s("Make it yours.")}</span>
                 </h3>
                 <div className="sheet-meta">
-                  <span>Chest · Shoulders · Triceps</span>
-                  <span>GYM</span>
+                  <span>{s("Chest · Triceps · Your equipment")}</span>
+                  <span>{s("GYM")}</span>
                 </div>
                 <div className="sheet-exercise">
                   <span className="exercise-num">01</span>
                   <div>
-                    <strong>Dumbbell bench press</strong>
-                    <small>Log the weight and reps that work for you.</small>
+                    <strong>{s("Dumbbell bench press")}</strong>
+                    <small>{s("Log the weight and reps that work for you.")}</small>
                   </div>
                   <span className="sheet-plus">+</span>
                 </div>
                 <div className="sheet-table">
                   <div>
-                    <span>SET</span>
-                    <span>KG</span>
-                    <span>REPS</span>
-                    <span>DONE</span>
+                    <span>{s("SET")}</span>
+                    <span>{s("KG")}</span>
+                    <span>{s("REPS")}</span>
+                    <span>{s("DONE")}</span>
                   </div>
                   {[1, 2, 3].map((n) => (
                     <div key={n}>
@@ -452,14 +370,10 @@ export default function HomePage() {
                     </div>
                   ))}
                 </div>
-                <Link href="/train/" className="sheet-start">
-                  Open an example session
-                </Link>
-                <div className="sheet-bottom">Your pace. Your progress.</div>
+                <Link href="/train/" className="sheet-start">{s("Open an example session")}</Link>
+                <div className="sheet-bottom">{s("Your pace. Your progress.")}</div>
               </div>
-              <div className="product-side-label">
-                DESIGNED TO GET OUT OF YOUR WAY.
-              </div>
+              <div className="product-side-label">{s("DESIGNED TO GET OUT OF YOUR WAY.")}</div>
             </div>
           </div>
         </section>
@@ -471,55 +385,38 @@ export default function HomePage() {
           <div className="food-visual">
             <img
               src="/assets/meal.webp"
-              alt="An everyday Indian thali with dal, rice, roti, vegetables and curd"
+              alt={s("An everyday Indian thali with dal, rice, roti, vegetables and curd")}
               loading="lazy"
               width="1254"
               height="1254"
             />
-            <span className="food-sticker">
-              DAL.
-              <br />
-              ROTI.
-              <br />
-              REAL LIFE.
-            </span>
-            <span className="food-caption">
-              FAMILIAR FOOD. FRESH PERSPECTIVE.
-            </span>
+            <span className="food-sticker">{s("DAL.")}<br />{s("ROTI.")}<br />{s("REAL LIFE.")}</span>
+            <span className="food-caption">{s("FAMILIAR FOOD. FRESH PERSPECTIVE.")}</span>
           </div>
           <div className="food-copy">
-            <p className="eyebrow">03 / EAT YOUR WAY</p>
-            <h2 id="food-title">
-              GOOD FOOD.
-              <br />
-              YOUR FOOD.
-            </h2>
-            <p>
-              Your plan should have room for the way you actually eat. Explore
-              Indian meals, everyday portions and choices that fit your budget.
-            </p>
+            <p className="eyebrow">{s("03 / EAT YOUR WAY")}</p>
+            <h2 id="food-title">{s("GOOD FOOD.")}<br />{s("YOUR FOOD.")}</h2>
+            <p>{s("Your plan should have room for the way you actually eat. Explore Indian meals, everyday portions and choices that fit your budget.")}</p>
             <div className="diet-list">
-              <span>Vegetarian</span>
-              <span>Eggetarian</span>
-              <span>Non-vegetarian</span>
+              <span>{s("Vegetarian")}</span>
+              <span>{s("Eggetarian")}</span>
+              <span>{s("Non-vegetarian")}</span>
             </div>
             <dl className="food-details">
               <div>
-                <dt>At home or at the mess</dt>
-                <dd>Start with familiar meals.</dd>
+                <dt>{s("At home or at the mess")}</dt>
+                <dd>{s("Start with familiar meals.")}</dd>
               </div>
               <div>
-                <dt>A budget that feels right</dt>
-                <dd>Choose simple, everyday ingredients.</dd>
+                <dt>{s("A budget that feels right")}</dt>
+                <dd>{s("Choose simple, everyday ingredients.")}</dd>
               </div>
               <div>
-                <dt>You’re in the picture</dt>
-                <dd>Review portions before you log.</dd>
+                <dt>{s("You’re in the picture")}</dt>
+                <dd>{s("Review portions before you log.")}</dd>
               </div>
             </dl>
-            <Link href="/nutrition/" className="button button-outline">
-              Explore Indian meals
-            </Link>
+            <Link href="/nutrition/" className="button button-outline">{s("Explore Indian meals")}</Link>
           </div>
         </section>
 
@@ -528,33 +425,29 @@ export default function HomePage() {
           aria-labelledby="approach-title"
         >
           <div>
-            <p className="eyebrow">NO PERFECT MONDAYS REQUIRED.</p>
-            <h2 id="approach-title">
-              A routine.
-              <br />
-              Not a reinvention.
-            </h2>
+            <p className="eyebrow">{s("NO PERFECT MONDAYS REQUIRED.")}</p>
+            <h2 id="approach-title">{s("A routine.")}<br />{s("Not a reinvention.")}</h2>
           </div>
           <ol className="approach-list">
             <li>
               <span>01</span>
               <div>
-                <h3>Find your starting point.</h3>
-                <p>Your goal, your space, your available days.</p>
+                <h3>{s("Find your starting point.")}</h3>
+                <p>{s("Your goal, your space, your available days.")}</p>
               </div>
             </li>
             <li>
               <span>02</span>
               <div>
-                <h3>Make the next session count.</h3>
-                <p>A clear plan, with room to make it your own.</p>
+                <h3>{s("Make the next session count.")}</h3>
+                <p>{s("A clear plan, with room to make it your own.")}</p>
               </div>
             </li>
             <li>
               <span>03</span>
               <div>
-                <h3>Keep showing up for you.</h3>
-                <p>Log your sessions. Notice what’s changing.</p>
+                <h3>{s("Keep showing up for you.")}</h3>
+                <p>{s("Log your sessions. Notice what’s changing.")}</p>
               </div>
             </li>
           </ol>
@@ -566,26 +459,23 @@ export default function HomePage() {
           aria-labelledby="gear-title"
         >
           <div className="gear-title">
-            <p className="eyebrow">THE KIT, WITHOUT THE CLUTTER.</p>
-            <h2 id="gear-title">A few good essentials.</h2>
-            <p>Know what to look for before adding to your bag.</p>
+            <p className="eyebrow">{s("THE KIT, WITHOUT THE CLUTTER.")}</p>
+            <h2 id="gear-title">{s("A few good essentials.")}</h2>
+            <p>{s("Know what to look for before adding to your bag.")}</p>
           </div>
           <div className="gear-links">
             {["Training shoes", "Everyday essentials", "Home setup"].map(
               (item, i) => (
                 <button key={item} onClick={() => setGuide(item)}>
                   <span>0{i + 1}</span>
-                  <strong>{item}</strong>
-                  <span className="gear-read">Read the guide</span>
+                  <strong>{s(item)}</strong>
+                  <span className="gear-read">{s("Read the guide")}</span>
                   <Plus />
                 </button>
               ),
             )}
           </div>
-          <p className="gear-disclosure">
-            Buying-guide concepts. No products for sale or affiliate links in
-            this preview.
-          </p>
+          <p className="gear-disclosure">{s("Buying-guide concepts. No products for sale or affiliate links in this preview.")}</p>
         </section>
 
         <section
@@ -594,21 +484,13 @@ export default function HomePage() {
           aria-labelledby="closing-title"
         >
           <div className="page-wrap">
-            <p className="eyebrow">THIS IS YOUR STARTING LINE.</p>
-            <h2 id="closing-title">
-              LET’S MAKE
-              <br />
-              <span>ROOM FOR YOU.</span>
+            <p className="eyebrow">{s("THIS IS YOUR STARTING LINE.")}</p>
+            <h2 id="closing-title">{s("LET’S MAKE")}<br />
+              <span>{s("ROOM FOR YOU.")}</span>
             </h2>
             <div className="closing-action">
-              <p>
-                Start with a routine.
-                <br />
-                Make it a part of your day.
-              </p>
-              <button className="button button-white" onClick={openPlanner}>
-                Build my routine
-              </button>
+              <p>{s("Start with a routine.")}<br />{s("Make it a part of your day.")}</p>
+              <button className="button button-white" onClick={openPlanner}>{s("Build my routine")}</button>
             </div>
           </div>
           <span className="closing-watermark" aria-hidden="true">
@@ -617,52 +499,27 @@ export default function HomePage() {
         </section>
 
         <section className="faq-section page-wrap">
-          <h2>A little more clarity.</h2>
+          <h2>{s("A little more clarity.")}</h2>
           <div>
             <details>
-              <summary>
-                Is GymBuzz only for gym workouts?
-                <Plus />
+              <summary>{s("Is GymBuzz only for gym workouts?")}<Plus />
               </summary>
-              <p>
-                Gym training is our starting point. This preview also includes
-                home workouts, yoga, running and calisthenics, each with an
-                example session you can explore.
-              </p>
+              <p>{s("Gym training is our starting point. This preview also includes home workouts, yoga, running and calisthenics, each with an example session you can explore.")}</p>
             </details>
             <details>
-              <summary>
-                Can I use it with Indian meals?
-                <Plus />
+              <summary>{s("Can I use it with Indian meals?")}<Plus />
               </summary>
-              <p>
-                Yes. The nutrition preview starts with familiar Indian foods and
-                vegetarian, eggetarian and non-vegetarian preferences. Sample
-                numbers are estimates; you choose and confirm your portions.
-              </p>
+              <p>{s("Yes. The nutrition preview starts with familiar Indian foods and vegetarian, eggetarian and non-vegetarian preferences. Sample numbers are estimates; you choose and confirm your portions.")}</p>
             </details>
             <details>
-              <summary>
-                Will there be 3D and real-person exercise demos?
-                <Plus />
+              <summary>{s("Will there be 3D and real-person exercise demos?")}<Plus />
               </summary>
-              <p>
-                Both are part of the product direction. The current preview
-                shows reference stills; a reviewed movement library, real videos
-                and animated 3D models are still to be added.
-              </p>
+              <p>{s("Try interactive 3D demos for the first press exercises. Other movements include written steps; more reviewed 3D demos and real-person videos are planned.")}</p>
             </details>
             <details>
-              <summary>
-                What can I try in this version?
-                <Plus />
+              <summary>{s("What can I try in this version?")}<Plus />
               </summary>
-              <p>
-                You can choose routine preferences, explore example sessions,
-                log sets, run a timer and log sample meals. Records stay in this
-                browser. Accounts, cloud sync, AI food estimation and paid plans
-                are not connected yet.
-              </p>
+              <p>{s("Build a starter routine with optional questions, swap equipment, learn exercise steps, log sets and sample meals. Records stay in this browser. Accounts, cloud sync and AI food estimation are not connected yet.")}</p>
             </details>
           </div>
         </section>
@@ -670,13 +527,13 @@ export default function HomePage() {
 
       <footer className="world-footer">
         <div className="footer-world-label page-wrap">
-          <span className="eyebrow">FITNESS HAS A PLACE IN YOUR WORLD.</span>
-          <span>GYM. GHAR. EVERYWHERE.</span>
+          <span className="eyebrow">{s("FITNESS HAS A PLACE IN YOUR WORLD.")}</span>
+          <span>{s("GYM. GHAR. EVERYWHERE.")}</span>
         </div>
         <figure className="footer-neighbourhood">
           <img
             src="/assets/neighbourhood.webp"
-            alt="An illustrated Indian neighbourhood with rooftop yoga, strength training, a runner and a pull-up space"
+            alt={s("An illustrated Indian neighbourhood with rooftop yoga, strength training, a runner and a pull-up space")}
             loading="lazy"
             width="2172"
             height="724"
@@ -685,157 +542,36 @@ export default function HomePage() {
         <div className="footer-base">
           <div className="footer-grid page-wrap">
             <div>
-              <p className="footer-statement">
-                A little movement.
-                <br />A lot more living.
-              </p>
-              <span className="footer-origin">Made for everyday India.</span>
+              <p className="footer-statement">{s("A little movement.")}<br />{s("A lot more living.")}</p>
+              <span className="footer-origin">{s("Made for everyday India.")}</span>
             </div>
-            <nav aria-label="Footer movement">
-              <span>FIND YOUR MOVEMENT</span>
-              <Link href="/train/?activity=Gym">Gym training</Link>
-              <Link href="/train/?activity=Home">Home workouts</Link>
-              <Link href="/train/?activity=Yoga">Yoga & mobility</Link>
-              <Link href="/train/?activity=Running">Running</Link>
-              <Link href="/train/?activity=Calisthenics">Calisthenics</Link>
+            <nav aria-label={s("Footer movement")}>
+              <span>{s("FIND YOUR MOVEMENT")}</span>
+              <Link href="/train/?activity=Gym">{s("Gym training")}</Link>
+              <Link href="/train/?activity=Home">{s("Home workouts")}</Link>
+              <Link href="/train/?activity=Yoga">{s("Yoga & mobility")}</Link>
+              <Link href="/train/?activity=Running">{s("Running")}</Link>
+              <Link href="/train/?activity=Calisthenics">{s("Calisthenics")}</Link>
             </nav>
-            <nav aria-label="Footer explore">
-              <span>MAKE IT YOURS</span>
-              <Link href="/nutrition/">Indian food planner</Link>
-              <button onClick={openPlanner}>Build your routine</button>
-              <a href="#gear">The essentials</a>
-              <Link href="/studio/">View mobile design</Link>
-              <a href="#main">Back to the top</a>
+            <nav aria-label={s("Footer explore")}>
+              <span>{s("MAKE IT YOURS")}</span>
+              <Link href="/nutrition/">{s("Indian food planner")}</Link>
+              <button onClick={openPlanner}>{s("Build your routine")}</button>
+              <a href="#gear">{s("The essentials")}</a>
+              <Link href="/studio/">{s("View mobile design")}</Link>
+              <a href="#main">{s("Back to the top")}</a>
             </nav>
           </div>
           <div className="footer-big-brand page-wrap" aria-hidden="true">
             gymbuzz<span>.</span>
           </div>
           <div className="footer-bottom page-wrap">
-            <span>© 2026 GymBuzz</span>
-            <span>Independent spirit. Indian roots.</span>
-            <span>Design preview · Sample content</span>
+            <span>{s("© 2026 GymBuzz")}</span>
+            <span>{s("Independent spirit. Indian roots.")}</span>
+            <span>{s("Design preview · Sample content")}</span>
           </div>
         </div>
       </footer>
-
-      <dialog
-        ref={planner}
-        className="plan-dialog"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) planner.current?.close();
-        }}
-      >
-        <div className="plan-dialog-inner">
-          <button
-            className="dialog-close"
-            aria-label="Close routine builder"
-            onClick={() => planner.current?.close()}
-          >
-            ×
-          </button>
-          {!planSaved ? (
-            <form onSubmit={savePlan}>
-              <p className="eyebrow">MAKE IT YOURS</p>
-              <h2>A routine around you.</h2>
-              <p className="dialog-intro">
-                Choose your starting point. You can adjust it as you go.
-              </p>
-              <fieldset>
-                <legend>What are you working towards?</legend>
-                <div className="choice-grid">
-                  {[
-                    "Build strength",
-                    "Gain weight",
-                    "Lose weight",
-                    "Stay active",
-                  ].map((v) => (
-                    <button
-                      type="button"
-                      aria-pressed={goal === v}
-                      className={goal === v ? "selected" : ""}
-                      key={v}
-                      onClick={() => setGoal(v)}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>How many days fit your week?</legend>
-                <div className="day-choices">
-                  {[2, 3, 4, 5].map((v) => (
-                    <button
-                      type="button"
-                      aria-pressed={days === v}
-                      className={days === v ? "selected" : ""}
-                      key={v}
-                      onClick={() => setDays(v)}
-                    >
-                      <strong>{v}</strong>
-                      <span>days</span>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>Where do you want to start?</legend>
-                <div className="choice-grid">
-                  {["Gym", "Home"].map((v) => (
-                    <button
-                      type="button"
-                      key={v}
-                      aria-pressed={place === v}
-                      className={place === v ? "selected" : ""}
-                      onClick={() => setPlace(v)}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <button
-                className="button button-blue planner-submit"
-                type="submit"
-              >
-                Save my preferences
-              </button>
-              <p className="form-note">
-                Saved on this device. This is a routine preview, not a
-                personalised prescription.
-              </p>
-            </form>
-          ) : (
-            <div className="plan-result" role="status">
-              <span className="plan-tick">✓</span>
-              <p className="eyebrow">YOUR STARTING POINT</p>
-              <h2>
-                Room for
-                <br />
-                {days} good days.
-              </h2>
-              <p>
-                {goal} · {place}
-              </p>
-              <p className="result-description">
-                Your preferences are ready. Explore a sample session and make
-                the sets, reps and timing your own.
-              </p>
-              {storageMessage && <p className="form-note">{storageMessage}</p>}
-              <Link
-                href={`/train/?activity=${place}`}
-                className="button button-blue"
-              >
-                Open my training space
-              </Link>
-              <button className="text-link" onClick={() => setPlanSaved(false)}>
-                Edit preferences
-              </button>
-            </div>
-          )}
-        </div>
-      </dialog>
 
       <dialog
         ref={guideDialog}
@@ -847,24 +583,21 @@ export default function HomePage() {
       >
         <button
           className="dialog-close"
-          aria-label="Close buying guide"
+          aria-label={s("Close buying guide")}
           onClick={() => guideDialog.current?.close()}
         >
           ×
         </button>
         {guide && (
           <>
-            <p className="eyebrow">{guideCopy[guide].subtitle}</p>
-            <h2>{guideCopy[guide].title}</h2>
+            <p className="eyebrow">{s(guideCopy[guide].subtitle)}</p>
+            <h2>{s(guideCopy[guide].title)}</h2>
             <ol>
               {guideCopy[guide].items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{s(item)}</li>
               ))}
             </ol>
-            <p className="form-note">
-              General selection guide. Brand comparisons and disclosed affiliate
-              links can be added later.
-            </p>
+            <p className="form-note">{s("General selection guide. Brand comparisons and disclosed affiliate links can be added later.")}</p>
           </>
         )}
       </dialog>

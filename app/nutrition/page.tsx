@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./nutrition.css";
+import "../site-language.css";
+import { LanguageSwitcher, useLanguage } from "../../components/LanguageProvider";
+import { siteText } from "../../lib/site-copy";
 
 type Diet = "Vegetarian" | "Eggetarian" | "Non-veg";
 type Budget = "Budget-friendly" | "Everyday" | "Flexible";
@@ -162,6 +165,8 @@ function Icon({
 }
 
 export default function NutritionPage() {
+  const { language, c } = useLanguage();
+  const s = (value: string) => siteText(value, language);
   const [diet, setDiet] = useState<Diet>("Vegetarian");
   const [budget, setBudget] = useState<Budget>("Budget-friendly");
   const [place, setPlace] = useState<Place>("Home");
@@ -295,7 +300,7 @@ export default function NutritionPage() {
         entryId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       },
     ]);
-    setNotice(`${food.title} added to your journal.`);
+    setNotice(c(`${s(food.title)} added to your journal.`, `${s(food.title)} आपकी डायरी में जुड़ गया।`, `${s(food.title)} journal mein add ho gaya.`));
   }
 
   function pickPhoto(file: File | undefined) {
@@ -313,65 +318,49 @@ export default function NutritionPage() {
   }
 
   const matchingFoods = allFoods.filter((food) =>
-    `${food.title} ${food.detail}`.toLowerCase().includes(search.toLowerCase()),
+    [food.title, food.detail, siteText(food.title, "hi"), siteText(food.detail, "hi"), siteText(food.title, "hinglish"), siteText(food.detail, "hinglish")].join(" ").toLowerCase().includes(search.toLowerCase()),
   );
   const photoFood =
     allFoods.find((food) => food.id === selectedFood) || allFoods[0];
 
   return (
     <div className="nutrition-page">
-      <a href="#nutrition-main" className="nutrition-skip">
-        Skip to nutrition
-      </a>
+      <a href="#nutrition-main" className="nutrition-skip">{s("Skip to nutrition")}</a>
       <header className="nutrition-header">
-        <a href="/" className="nutrition-brand" aria-label="GymBuzz home">
+        <a href="/" className="nutrition-brand" aria-label={s("GymBuzz home")}>
           gymbuzz<span aria-hidden="true"></span>
         </a>
-        <nav aria-label="Main navigation">
-          <a href="/train/">Train</a>
-          <a href="/nutrition/" aria-current="page">
-            Eat well
-          </a>
-          <a href="/#the-method" className="nutrition-desktop-link">
-            Our approach
-          </a>
+        <nav aria-label={s("Main navigation")}>
+          <a href="/train/">{s("Train")}</a>
+          <a href="/nutrition/" aria-current="page">{s("Eat well")}</a>
+          <a href="/#the-method" className="nutrition-desktop-link">{s("Our approach")}</a>
         </nav>
-        <a href="/#build-your-plan" className="nutrition-header-cta">
-          Your plan
-        </a>
+        <LanguageSwitcher compact />
+        <a href="/train/?planner=1" className="nutrition-header-cta">{s("Your plan")}</a>
       </header>
 
       <main id="nutrition-main">
         <section className="nutrition-hero">
           <div className="nutrition-hero-copy">
-            <p className="nutrition-eyebrow">THE EVERYDAY PLATE / 02</p>
-            <h1>
-              Food that feels
-              <br />
-              like <em>home.</em>
+            <p className="nutrition-eyebrow">{s("THE EVERYDAY PLATE / 02")}</p>
+            <h1>{s("Food that feels")}<br />{s("like")} <em>{s("home.")}</em>
             </h1>
-            <p className="nutrition-intro">
-              Dal. Roti. Rice. Your kind of food.
-              <br /> Make room for your goals, without losing the things you
-              love.
-            </p>
-            <a href="#your-plate" className="nutrition-primary">
-              Find your plate
-            </a>
+            <p className="nutrition-intro">{s("Dal. Roti. Rice. Your kind of food.")}<br />{s("Make room for your goals, without losing the things you love.")}</p>
+            <a href="#your-plate" className="nutrition-primary">{s("Find your plate")}</a>
             <div className="nutrition-hero-foot">
-              <span>FAMILIAR INGREDIENTS</span>
-              <span>FLEXIBLE PORTIONS</span>
+              <span>{s("FAMILIAR INGREDIENTS")}</span>
+              <span>{s("FLEXIBLE PORTIONS")}</span>
             </div>
           </div>
           <figure className="nutrition-hero-image">
             <img
               src="/assets/meal.webp"
-              alt="An Indian vegetarian meal with dal, rice, roti, vegetables and curd"
+              alt={s("An Indian vegetarian meal with dal, rice, roti, vegetables and curd")}
               fetchPriority="high"
             />
             <figcaption>
-              <span>Good food. Your way.</span>
-              <span>01 / THE INDIAN TABLE</span>
+              <span>{s("Good food. Your way.")}</span>
+              <span>{s("01 / THE INDIAN TABLE")}</span>
             </figcaption>
           </figure>
         </section>
@@ -383,15 +372,15 @@ export default function NutritionPage() {
         >
           <div className="nutrition-section-heading">
             <div>
-              <p className="nutrition-eyebrow">MAKE IT PERSONAL</p>
-              <h2 id="plate-title">Your everyday plate.</h2>
+              <p className="nutrition-eyebrow">{s("MAKE IT PERSONAL")}</p>
+              <h2 id="plate-title">{s("Your everyday plate.")}</h2>
             </div>
-            <p>A starting point you can make your own.</p>
+            <p>{s("A starting point you can make your own.")}</p>
           </div>
           <div className="nutrition-preferences">
             <div className="nutrition-filter-group">
-              <span className="nutrition-filter-label">I eat</span>
-              <div role="group" aria-label="Diet preference">
+              <span className="nutrition-filter-label">{s("I eat")}</span>
+              <div role="group" aria-label={s("Diet preference")}>
                 {diets.map((value) => (
                   <button
                     key={value}
@@ -399,14 +388,14 @@ export default function NutritionPage() {
                     aria-pressed={diet === value}
                     onClick={() => setDiet(value)}
                   >
-                    {value}
+                    {s(value)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="nutrition-filter-group">
-              <span className="nutrition-filter-label">My budget</span>
-              <div role="group" aria-label="Budget preference">
+              <span className="nutrition-filter-label">{s("My budget")}</span>
+              <div role="group" aria-label={s("Budget preference")}>
                 {budgets.map((value) => (
                   <button
                     key={value}
@@ -414,14 +403,14 @@ export default function NutritionPage() {
                     aria-pressed={budget === value}
                     onClick={() => setBudget(value)}
                   >
-                    {value}
+                    {s(value)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="nutrition-filter-group">
-              <span className="nutrition-filter-label">Usually from</span>
-              <div role="group" aria-label="Food setting">
+              <span className="nutrition-filter-label">{s("Usually from")}</span>
+              <div role="group" aria-label={s("Food setting")}>
                 {places.map((value) => (
                   <button
                     key={value}
@@ -429,7 +418,7 @@ export default function NutritionPage() {
                     aria-pressed={place === value}
                     onClick={() => setPlace(value)}
                   >
-                    {value}
+                    {s(value)}
                   </button>
                 ))}
               </div>
@@ -442,20 +431,17 @@ export default function NutritionPage() {
                 <div>
                   <h3>
                     {place === "Home"
-                      ? "Made for your kitchen"
+                      ? s("Made for your kitchen")
                       : place === "Mess"
-                        ? "Make your mess plate work"
-                        : "Find your familiar order"}
+                        ? s("Make your mess plate work")
+                        : s("Find your familiar order")}
                   </h3>
-                  <p>{contextNote[place]}</p>
+                  <p>{s(contextNote[place])}</p>
                 </div>
-                <span className="nutrition-option-count">03 IDEAS</span>
+                <span className="nutrition-option-count">{s("03 IDEAS")}</span>
               </div>
               <div className="nutrition-sample-note">
-                {budgetNote[budget]} Example meal estimates vary with
-                ingredients, cooking oil and actual portions. Confirm your
-                portion before adding.
-              </div>
+                {s(budgetNote[budget])}{" "}{s("Example meal estimates vary with ingredients, cooking oil and actual portions. Confirm your portion before adding.")}</div>
               <div className="nutrition-food-list">
                 {foods.map((food, index) => {
                   const amount = portions[food.id] || 1;
@@ -463,35 +449,27 @@ export default function NutritionPage() {
                     <article className="nutrition-food" key={food.id}>
                       <div className="nutrition-food-number">0{index + 1}</div>
                       <div className="nutrition-food-details">
-                        <p className="nutrition-food-tag">{food.tag}</p>
-                        <h4>{food.title}</h4>
+                        <p className="nutrition-food-tag">{s(food.tag)}</p>
+                        <h4>{s(food.title)}</h4>
                         <p className="nutrition-food-description">
-                          {food.detail}
+                          {s(food.detail)}
                         </p>
                         <div className="nutrition-macros">
                           <span>
                             <strong>
                               {Math.round(food.calories * amount)}
-                            </strong>{" "}
-                            kcal
-                          </span>
+                            </strong>{" "}{s("kcal")}</span>
                           <span>
-                            <strong>{Math.round(food.protein * amount)}</strong>{" "}
-                            g protein
-                          </span>
+                            <strong>{Math.round(food.protein * amount)}</strong>{" "}{s("g protein")}</span>
                           <span>
-                            <strong>{Math.round(food.fibre * amount)}</strong> g
-                            fibre
-                          </span>
+                            <strong>{Math.round(food.fibre * amount)}</strong>{" "}{s("g fibre")}</span>
                         </div>
                         <div className="nutrition-food-controls">
                           <div className="nutrition-portion">
-                            <label htmlFor={`portion-${food.id}`}>
-                              Portions
-                            </label>
+                            <label htmlFor={`portion-${food.id}`}>{s("Portions")}</label>
                             <button
                               type="button"
-                              aria-label={`Decrease portion for ${food.title}`}
+                              aria-label={c(`Decrease portion for ${s(food.title)}`, `${s(food.title)} की मात्रा कम करें`, `${s(food.title)} ka portion kam karo`)}
                               disabled={amount <= 0.25}
                               onClick={() =>
                                 setPortions((current) => ({
@@ -520,7 +498,7 @@ export default function NutritionPage() {
                             />
                             <button
                               type="button"
-                              aria-label={`Increase portion for ${food.title}`}
+                              aria-label={c(`Increase portion for ${s(food.title)}`, `${s(food.title)} की मात्रा बढ़ाएँ`, `${s(food.title)} ka portion badhao`)}
                               disabled={amount >= 3}
                               onClick={() =>
                                 setPortions((current) => ({
@@ -537,9 +515,7 @@ export default function NutritionPage() {
                             className="nutrition-add"
                             onClick={() => addFood(food, amount)}
                           >
-                            <Icon name="plus" />
-                            Add to journal
-                          </button>
+                            <Icon name="plus" />{s("Add to journal")}</button>
                         </div>
                       </div>
                     </article>
@@ -548,17 +524,12 @@ export default function NutritionPage() {
               </div>
               <div className="nutrition-photo-callout">
                 <div>
-                  <p className="nutrition-eyebrow">START WITH YOUR PLATE</p>
-                  <h3>Already know what is for lunch?</h3>
-                  <p>
-                    Add a photo as a reference, then choose a meal and confirm
-                    your portion.
-                  </p>
+                  <p className="nutrition-eyebrow">{s("START WITH YOUR PLATE")}</p>
+                  <h3>{s("Already know what is for lunch?")}</h3>
+                  <p>{s("Add a photo as a reference, then choose a meal and confirm your portion.")}</p>
                 </div>
                 <button type="button" onClick={() => setPhotoOpen(true)}>
-                  <Icon name="camera" />
-                  Use a food photo
-                </button>
+                  <Icon name="camera" />{s("Use a food photo")}</button>
               </div>
             </div>
 
@@ -567,53 +538,45 @@ export default function NutritionPage() {
               aria-labelledby="journal-title"
             >
               <div className="nutrition-journal-heading">
-                <span className="nutrition-eyebrow">YOUR FOOD JOURNAL</span>
-                <span>Today</span>
+                <span className="nutrition-eyebrow">{s("YOUR FOOD JOURNAL")}</span>
+                <span>{s("Today")}</span>
               </div>
-              <h3 id="journal-title">Little by little.</h3>
-              <p className="nutrition-journal-subtitle">
-                A clearer picture of your day.
-              </p>
+              <h3 id="journal-title">{s("Little by little.")}</h3>
+              <p className="nutrition-journal-subtitle">{s("A clearer picture of your day.")}</p>
               <div className="nutrition-total">
                 <strong>{Math.round(totals.calories).toLocaleString()}</strong>
-                <span>kcal logged</span>
+                <span>{s("kcal logged")}</span>
               </div>
               <div className="nutrition-total-grid">
                 <div>
                   <strong>
                     {Math.round(totals.protein)}
-                    <small>g</small>
+                    <small>{s("g")}</small>
                   </strong>
-                  <span>Protein</span>
+                  <span>{s("Protein")}</span>
                 </div>
                 <div>
                   <strong>
                     {Math.round(totals.carbs)}
-                    <small>g</small>
+                    <small>{s("g")}</small>
                   </strong>
-                  <span>Carbs</span>
+                  <span>{s("Carbs")}</span>
                 </div>
                 <div>
                   <strong>
                     {Math.round(totals.fibre)}
-                    <small>g</small>
+                    <small>{s("g")}</small>
                   </strong>
-                  <span>Fibre</span>
+                  <span>{s("Fibre")}</span>
                 </div>
               </div>
-              <p className="nutrition-total-note">
-                Totals use the sample estimates you add. No daily target is
-                prescribed.
-              </p>
+              <p className="nutrition-total-note">{s("Totals use the sample estimates you add. No daily target is prescribed.")}</p>
               <div className="nutrition-journal-list">
                 {todayEntries.length === 0 ? (
                   <div className="nutrition-empty">
                     <span className="nutrition-empty-mark">+</span>
-                    <h4>Your next meal goes here.</h4>
-                    <p>
-                      Choose a plate and confirm the portion to begin your
-                      journal.
-                    </p>
+                    <h4>{s("Your next meal goes here.")}</h4>
+                    <p>{s("Choose a plate and confirm the portion to begin your journal.")}</p>
                   </div>
                 ) : (
                   todayEntries.map((entry) => (
@@ -622,23 +585,22 @@ export default function NutritionPage() {
                       key={entry.entryId}
                     >
                       <div>
-                        <h4>{entry.title}</h4>
+                        <h4>{s(entry.title)}</h4>
                         <p>
                           {entry.portions}{" "}
-                          {entry.portions === 1 ? "portion" : "portions"} ·{" "}
-                          {Math.round(entry.calories * entry.portions)} kcal
-                        </p>
+                          {s(entry.portions === 1 ? "portion" : "portions")} ·{" "}
+                          {Math.round(entry.calories * entry.portions)} {s("kcal")}</p>
                       </div>
                       <button
                         type="button"
-                        aria-label={`Remove ${entry.title} from journal`}
+                        aria-label={c(`Remove ${s(entry.title)} from journal`, `${s(entry.title)} डायरी से हटाएँ`, `${s(entry.title)} journal se hatao`)}
                         onClick={() => {
                           setEntries((current) =>
                             current.filter(
                               (item) => item.entryId !== entry.entryId,
                             ),
                           );
-                          setNotice("Meal removed from your journal.");
+                          setNotice(s("Meal removed from your journal."));
                         }}
                       >
                         <Icon name="close" />
@@ -647,12 +609,10 @@ export default function NutritionPage() {
                   ))
                 )}
               </div>
-              <p className="nutrition-local-note">
-                Saved in this browser. This preview does not sync to an account.
-              </p>
+              <p className="nutrition-local-note">{s("Saved in this browser. This preview does not sync to an account.")}</p>
               {storageNotice && (
                 <p className="nutrition-storage-notice" role="status">
-                  {storageNotice}
+                  {s(storageNotice)}
                 </p>
               )}
             </aside>
@@ -660,20 +620,18 @@ export default function NutritionPage() {
         </section>
 
         <section className="nutrition-bottom">
-          <p>
-            Movement and meals.
-            <br />
-            <strong>Better together.</strong>
+          <p>{s("Movement and meals.")}<br />
+            <strong>{s("Better together.")}</strong>
           </p>
-          <a href="/train/">Explore your training</a>
+          <a href="/train/">{s("Explore your training")}</a>
         </section>
       </main>
       <footer className="nutrition-footer">
         <a href="/" className="nutrition-brand">
           gymbuzz<span aria-hidden="true"></span>
         </a>
-        <p>Built around you. Made for everyday.</p>
-        <span>DESIGN PREVIEW</span>
+        <p>{s("Built around you. Made for everyday.")}</p>
+        <span>{s("DESIGN PREVIEW")}</span>
       </footer>
       <div
         className={`nutrition-toast ${notice ? "nutrition-toast-visible" : ""}`}
@@ -697,32 +655,28 @@ export default function NutritionPage() {
           <button
             type="button"
             className="nutrition-close"
-            aria-label="Close photo reference"
+            aria-label={s("Close photo reference")}
             onClick={() => setPhotoOpen(false)}
           >
             <Icon name="close" />
           </button>
-          <p className="nutrition-eyebrow">YOUR PLATE, IN FOCUS</p>
-          <h2 id="nutrition-photo-title">Start with a photo.</h2>
-          <p className="nutrition-photo-honesty">
-            Photo estimation is not connected in this preview. Your image stays
-            in this browser. Choose the closest meal below and confirm its
-            portion yourself.
-          </p>
+          <p className="nutrition-eyebrow">{s("YOUR PLATE, IN FOCUS")}</p>
+          <h2 id="nutrition-photo-title">{s("Start with a photo.")}</h2>
+          <p className="nutrition-photo-honesty">{s("Photo estimation is not connected in this preview. Your image stays in this browser. Choose the closest meal below and confirm its portion yourself.")}</p>
           <label
             className={`nutrition-photo-input ${photoUrl ? "nutrition-has-photo" : ""}`}
             htmlFor="nutrition-photo-file"
           >
             {photoUrl ? (
               <>
-                <img src={photoUrl} alt="Your selected food reference" />
-                <span>Change photo</span>
+                <img src={photoUrl} alt={s("Your selected food reference")} />
+                <span>{s("Change photo")}</span>
               </>
             ) : (
               <>
                 <Icon name="camera" />
-                <strong>Choose a food photo</strong>
-                <span>Image file · up to 10 MB</span>
+                <strong>{s("Choose a food photo")}</strong>
+                <span>{s("Image file · up to 10 MB")}</span>
               </>
             )}
             <input
@@ -734,27 +688,25 @@ export default function NutritionPage() {
           </label>
           {photoError && (
             <p className="nutrition-photo-error" role="alert">
-              {photoError}
+              {s(photoError)}
             </p>
           )}
           <label
             className="nutrition-search-label"
             htmlFor="nutrition-food-search"
-          >
-            Find the closest meal
-          </label>
+          >{s("Find the closest meal")}</label>
           <input
             id="nutrition-food-search"
             className="nutrition-search"
             type="search"
             value={search}
-            placeholder="Try dal, egg or chicken"
+            placeholder={s("Try dal, egg or chicken")}
             onChange={(event) => setSearch(event.target.value)}
           />
           <div
             className="nutrition-photo-matches"
             role="group"
-            aria-label="Choose a matching meal"
+            aria-label={s("Choose a matching meal")}
           >
             {matchingFoods.length ? (
               matchingFoods.map((food) => (
@@ -764,17 +716,17 @@ export default function NutritionPage() {
                   aria-pressed={selectedFood === food.id}
                   onClick={() => setSelectedFood(food.id)}
                 >
-                  <span>{food.title}</span>
-                  <span>{food.calories} kcal / portion</span>
+                  <span>{s(food.title)}</span>
+                  <span>{food.calories} {s("kcal / portion")}</span>
                 </button>
               ))
             ) : (
-              <p>No sample meal matches. Try another ingredient.</p>
+              <p>{s("No sample meal matches. Try another ingredient.")}</p>
             )}
           </div>
           <div className="nutrition-photo-confirm">
             <div>
-              <label htmlFor="nutrition-photo-portion">Confirm portions</label>
+              <label htmlFor="nutrition-photo-portion">{s("Confirm portions")}</label>
               <input
                 id="nutrition-photo-portion"
                 type="number"
@@ -788,11 +740,9 @@ export default function NutritionPage() {
               />
             </div>
             <p>
-              <strong>{photoFood.title}</strong>
-              <span>
-                Approx. {Math.round(photoFood.calories * photoPortion)} kcal ·{" "}
-                {Math.round(photoFood.protein * photoPortion)} g protein
-              </span>
+              <strong>{s(photoFood.title)}</strong>
+              <span>{s("Approx.")} {Math.round(photoFood.calories * photoPortion)} {s("kcal ·")}{" "}
+                {Math.round(photoFood.protein * photoPortion)} {s("g protein")}</span>
             </p>
           </div>
           <button
@@ -802,9 +752,7 @@ export default function NutritionPage() {
               addFood(photoFood, photoPortion);
               setPhotoOpen(false);
             }}
-          >
-            Confirm & add to journal
-          </button>
+          >{s("Confirm & add to journal")}</button>
         </div>
       </dialog>
     </div>
